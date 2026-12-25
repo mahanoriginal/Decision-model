@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="verdict_ink">#0D0F0C</color>
+    <color name="verdict_surface">#171A16</color>
+    <color name="verdict_lime">#C6F135</color>
+</resources>
