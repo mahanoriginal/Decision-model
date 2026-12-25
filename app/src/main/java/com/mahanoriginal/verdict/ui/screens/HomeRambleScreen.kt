@@ -341,8 +341,7 @@ fun HomeRambleScreen(
                                 .clickable {
                                     val pasted = clipboard.getText()?.text.orEmpty()
                                     if (pasted.isNotBlank()) {
-                                        onRambleChange(if (state.rambleText.isBlank()) pasted else "${state.rambleText}
-$pasted")
+                                        onRambleChange(if (state.rambleText.isBlank()) pasted else "${state.rambleText}\n$pasted")
                                     }
                                 }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)

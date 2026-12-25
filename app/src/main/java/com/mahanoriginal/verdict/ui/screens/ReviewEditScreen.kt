@@ -138,8 +138,7 @@ fun ReviewEditScreen(
                 item { ErrorBanner(message = strings.numberWarningBanner(state.repairFlags.inventedNumbers.joinToString(", ")), isWarning = true) }
             }
             state.inlineValidationErrors[-1]?.let { globalErrs ->
-                item { ErrorBanner(message = globalErrs.joinToString("
-")) }
+                item { ErrorBanner(message = globalErrs.joinToString("\n")) }
             }
             state.reviewError?.let { err ->
                 item {

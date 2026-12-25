@@ -26,8 +26,6 @@ class SecurePrefs(context: Context) {
                 appContext.deleteSharedPreferences(SECURE_FILE)
                 buildEncryptedPrefs()
             } catch (_: Exception) {
-                // Keystore genuinely broken: fall back to plain private prefs so the
-                // app launches instead of crash-looping. Key stays on-device only.
                 appContext.getSharedPreferences(SECURE_FILE + "_fallback", Context.MODE_PRIVATE)
             }
         }

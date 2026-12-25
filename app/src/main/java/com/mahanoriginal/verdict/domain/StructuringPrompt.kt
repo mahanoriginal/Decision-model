@@ -88,15 +88,10 @@ RAMBLE:
 
         val extras = buildString {
             countPreference.fixedCount?.let { fixed ->
-                append("
-
-USER-REQUESTED QUESTION COUNT: Generate exactly $fixed questions.")
+                append("\n\nUSER-REQUESTED QUESTION COUNT: Generate exactly $fixed questions.")
             }
             if (!retryCorrection.isNullOrBlank()) {
-                append("
-
-CORRECTION REQUIRED FROM PREVIOUS ATTEMPT:
-")
+                append("\n\nCORRECTION REQUIRED FROM PREVIOUS ATTEMPT:\n")
                 append(retryCorrection.trim())
             }
         }

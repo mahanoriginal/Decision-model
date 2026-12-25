@@ -36,8 +36,7 @@ class VerdictInterpreterTest {
         val payload = StructuredPayload(
             language = "en",
             title = "Job Offer",
-            input = "Situation: Job choice.
-Unknowns or contradictions: Startup funding runway is unknown.",
+            input = "Situation: Job choice.\nUnknowns or contradictions: Startup funding runway is unknown.",
             questions = listOf(mainQ)
         )
         val response = DecisionResponse(

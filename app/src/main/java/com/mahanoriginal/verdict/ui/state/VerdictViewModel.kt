@@ -236,8 +236,7 @@ class VerdictViewModel(
 
     fun applyPromptChip(chip: String) {
         val current = _uiState.value.rambleText.trim()
-        val next = if (current.isEmpty()) "$chip " else "$current
-$chip "
+        val next = if (current.isEmpty()) "$chip " else "$current\n$chip "
         _uiState.update { it.copy(rambleText = next, isTypingMode = true, homeError = null) }
     }
 
@@ -439,8 +438,7 @@ $chip "
         if (clean.isEmpty()) return
         _uiState.update { st ->
             val existing = st.rambleText.trim()
-            st.copy(rambleText = if (existing.isEmpty()) clean else "$existing
-$clean")
+            st.copy(rambleText = if (existing.isEmpty()) clean else "$existing\n$clean")
         }
     }
 
@@ -714,11 +712,7 @@ $clean")
 
     fun startFollowUpFromActive() {
         val rec = _uiState.value.activeRecord ?: return
-        val divider = if (rec.language == "fa") "
-
-توضیح تکمیلی: " else "
-
-Follow-up context: "
+        val divider = if (rec.language == "fa") "\n\nتوضیح تکمیلی: " else "\n\nFollow-up context: "
         _uiState.update { it.copy(rambleText = rec.rawRamble.trim() + divider, isTypingMode = true, homeError = null, route = VerdictRoute.HOME) }
     }
 
