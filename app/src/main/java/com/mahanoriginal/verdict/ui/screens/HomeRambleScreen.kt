@@ -96,6 +96,7 @@ fun HomeRambleScreen(
     onForcedTypeChange: (ForcedQuestionType) -> Unit,
     onCountChange: (QuestionCountPreference) -> Unit,
     onStructureClick: () -> Unit,
+    onWriteManually: () -> Unit,
     onOpenRecentRecord: (VerdictRecord) -> Unit
 ) {
     val context = LocalContext.current
@@ -427,6 +428,13 @@ fun HomeRambleScreen(
             text = strings.structureMyRamble,
             onClick = onStructureClick,
             enabled = state.rambleText.isNotBlank() && state.isOnline && state.voiceState == VoiceState.IDLE,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        VerdictSecondaryButton(
+            text = strings.writeQuestionsManually,
+            icon = VerdictIcons.Edit,
+            onClick = onWriteManually,
             modifier = Modifier.fillMaxWidth()
         )
 

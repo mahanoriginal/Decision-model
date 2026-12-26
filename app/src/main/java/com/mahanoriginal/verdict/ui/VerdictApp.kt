@@ -86,6 +86,7 @@ fun VerdictApp(viewModel: VerdictViewModel) {
                     onForcedTypeChange = viewModel::setForcedType,
                     onCountChange = viewModel::setCountPreference,
                     onStructureClick = viewModel::startStructuring,
+                    onWriteManually = viewModel::openManualQuestionsFromRamble,
                     onOpenRecentRecord = viewModel::openRecordInResults
                 )
 
