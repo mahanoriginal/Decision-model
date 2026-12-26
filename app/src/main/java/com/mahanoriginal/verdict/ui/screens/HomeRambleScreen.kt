@@ -313,6 +313,13 @@ fun HomeRambleScreen(
                     VerdictSecondaryButton(text = strings.typeInstead, icon = VerdictIcons.Keyboard, onClick = { onSetTypingMode(true) })
                     VerdictPillChip(label = if (state.voiceLocaleTag == "fa-IR") "FA / EN" else "EN / FA", selected = false, onClick = onToggleVoiceLocale)
                 }
+                Spacer(modifier = Modifier.height(12.dp))
+                VerdictSecondaryButton(
+                    text = strings.writeQuestionsManually,
+                    icon = VerdictIcons.Edit,
+                    onClick = onWriteManually,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Spacer(modifier = Modifier.height(22.dp))
