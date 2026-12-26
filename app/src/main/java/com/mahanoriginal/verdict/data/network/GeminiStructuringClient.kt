@@ -42,48 +42,53 @@ class GeminiStructuringClient(private val httpClient: OkHttpClient) {
         onStageChange: (Int) -> Unit = {}
     ): StructuringResult = withContext(Dispatchers.IO) {
         onStageChange(0)
-        val firstPrompt = StructuringPrompt.buildPrompt(
-            ramble = ramble,
-            forcedType = forcedType,
-            countPreference = countPreference
-        )
-        onStageChange(1)
-        val firstRawText = executeGenerateContent(apiKey, modelId, firstPrompt)
-        onStageChange(2)
-
-        when (val firstCheck = StructuringValidator.validateAndRepair(firstRawText, ramble, forcedType)) {
-            is ValidationOutcome.Valid -> {
-                onStageChange(3)
-                StructuringResult(firstCheck.payload, firstCheck.flags)
+        var correction: String? = null
+        var compressionJson: String? = null
+        var lastReason = "unknown"
+        // Primary model: up to 3 attempts. Then fallback model: 1 attempt.
+        val modelsToTry = listOf(modelId, modelId, modelId, "gemini-3.5-flash-lite")
+        for ((index, currentModel) in modelsToTry.withIndex()) {
+            val prompt = if (compressionJson != null) {
+                StructuringPrompt.buildCompressionPrompt(compressionJson!!)
+            } else {
+                StructuringPrompt.buildPrompt(
+                    ramble = ramble,
+                    forcedType = forcedType,
+                    countPreference = countPreference,
+                    retryCorrection = correction
+                )
             }
-            is ValidationOutcome.NeedsRetry -> {
-                val retryPrompt = if (firstCheck.requiresCompression && firstCheck.rawPayloadJson != null) {
-                    StructuringPrompt.buildCompressionPrompt(firstCheck.rawPayloadJson)
-                } else {
-                    StructuringPrompt.buildPrompt(
-                        ramble = ramble,
-                        forcedType = forcedType,
-                        countPreference = countPreference,
-                        retryCorrection = firstCheck.reason
-                    )
+            onStageChange(1)
+            val rawText = try {
+                executeGenerateContent(apiKey, currentModel, prompt)
+            } catch (e: VerdictApiException.InvalidPayload) {
+                lastReason = e.message ?: "malformed JSON"
+                correction = "Your previous reply was not valid JSON. Reply with ONLY the JSON object, no markdown, no explanation."
+                compressionJson = null
+                continue
+            }
+            onStageChange(2)
+            when (val check = StructuringValidator.validateAndRepair(rawText, ramble, forcedType)) {
+                is ValidationOutcome.Valid -> {
+                    onStageChange(3)
+                    val flags = if (compressionJson != null) check.flags.copy(compressedInput = true) else check.flags
+                    return@withContext StructuringResult(check.payload, flags)
                 }
-                val secondRawText = executeGenerateContent(apiKey, modelId, retryPrompt)
-                onStageChange(3)
-                when (val secondCheck = StructuringValidator.validateAndRepair(secondRawText, ramble, forcedType)) {
-                    is ValidationOutcome.Valid -> {
-                        val flags = if (firstCheck.requiresCompression) {
-                            secondCheck.flags.copy(compressedInput = true)
-                        } else secondCheck.flags
-                        StructuringResult(secondCheck.payload, flags)
-                    }
-                    is ValidationOutcome.NeedsRetry -> {
-                        throw VerdictApiException.InvalidPayload(
-                            "Could not produce valid structured questions after retry: ${secondCheck.reason}"
-                        )
+                is ValidationOutcome.NeedsRetry -> {
+                    lastReason = check.reason
+                    if (check.requiresCompression && check.rawPayloadJson != null) {
+                        compressionJson = check.rawPayloadJson
+                        correction = null
+                    } else {
+                        correction = check.reason
+                        compressionJson = null
                     }
                 }
             }
         }
+        throw VerdictApiException.InvalidPayload(
+            "Could not produce valid structured questions after 3 attempts + fallback: $lastReason"
+        )
     }
 
     private fun executeGenerateContent(apiKey: String, modelId: String, promptText: String): String {
@@ -100,7 +105,9 @@ class GeminiStructuringClient(private val httpClient: OkHttpClient) {
             put("generationConfig", buildJsonObject {
                 put("temperature", 0.2)
                 put("responseMimeType", "application/json")
-                put("responseSchema", StructuringPrompt.buildResponseSchema())
+                if (!modelId.startsWith("gemma")) {
+                    put("responseSchema", StructuringPrompt.buildResponseSchema())
+                }
             })
         }
 

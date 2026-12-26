@@ -163,7 +163,8 @@ data class AppSettings(
     val voiceEngine: VoiceEnginePreference = VoiceEnginePreference.GEMINI_TRANSCRIBE
 ) {
     companion object {
-        const val DEFAULT_STRUCTURING_MODEL = "gemini-3.5-flash-lite"
+        const val DEFAULT_STRUCTURING_MODEL = "gemma-4-31b-it"
+        const val FALLBACK_STRUCTURING_MODEL = "gemini-3.5-flash-lite"
         const val DEFAULT_DECISION_PRIMARY_MODEL = "gemini-decision-2"
         const val DEFAULT_DECISION_FALLBACK_MODEL = "gemini-decision-1"
         const val DEFAULT_TRANSCRIBE_MODEL = "gemini-transcribe-1"

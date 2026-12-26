@@ -90,7 +90,8 @@ class SecurePrefs(context: Context) {
         return AppSettings(
             language = lang,
             structuringModel = settingsPrefs.getString(KEY_STRUCTURING_MODEL, AppSettings.DEFAULT_STRUCTURING_MODEL)
-                .orEmpty().ifBlank { AppSettings.DEFAULT_STRUCTURING_MODEL },
+                .orEmpty().ifBlank { AppSettings.DEFAULT_STRUCTURING_MODEL }
+                .let { if (it == "gemini-3.5-flash-lite") AppSettings.DEFAULT_STRUCTURING_MODEL else it },
             decisionPrimaryModel = settingsPrefs.getString(KEY_DECISION_PRIMARY_MODEL, AppSettings.DEFAULT_DECISION_PRIMARY_MODEL)
                 .orEmpty().ifBlank { AppSettings.DEFAULT_DECISION_PRIMARY_MODEL },
             decisionFallbackModel = settingsPrefs.getString(KEY_DECISION_FALLBACK_MODEL, AppSettings.DEFAULT_DECISION_FALLBACK_MODEL)
